@@ -1,4 +1,5 @@
 import { photos } from './data.js';
+import { renderPictures } from './pictures.js';
 
 const COMMENTS_PER_STEP = 5;
 
@@ -8,7 +9,6 @@ const state = {
   currentPhoto: null,
 };
 
-const pictureTemplate = document.querySelector('#picture');
 const picturesContainer = document.querySelector('.pictures');
 const filterContainer = document.querySelector('.img-filters');
 const filterButtons = Array.from(document.querySelectorAll('.img-filters__button'));
@@ -60,27 +60,6 @@ function getFilteredPhotos() {
   }
 
   return nextPhotos;
-}
-
-function renderPictures() {
-  const filteredPhotos = getFilteredPhotos();
-
-  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
-
-  filteredPhotos.forEach((photo) => {
-    const pictureElement = pictureTemplate.content.firstElementChild.cloneNode(true);
-    const image = pictureElement.querySelector('.picture__img');
-    const comments = pictureElement.querySelector('.picture__comments');
-    const likes = pictureElement.querySelector('.picture__likes');
-
-    pictureElement.dataset.id = String(photo.id);
-    image.src = photo.url;
-    image.alt = photo.description;
-    comments.textContent = String(photo.comments.length);
-    likes.textContent = String(photo.likes);
-
-    picturesContainer.append(pictureElement);
-  });
 }
 
 function setActiveFilter(buttonId) {
@@ -260,7 +239,7 @@ filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     state.filter = button.id;
     setActiveFilter(button.id);
-    renderPictures();
+    renderPictures(getFilteredPhotos());
   });
 });
 
@@ -353,6 +332,6 @@ document.addEventListener('keydown', (event) => {
 
 filterContainer.classList.remove('img-filters--inactive');
 setActiveFilter(state.filter);
-renderPictures();
+renderPictures(getFilteredPhotos());
 closeBigPicture();
 closeUploadOverlay();
