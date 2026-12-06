@@ -1,6 +1,7 @@
 import { photos } from './data.js';
 import { renderPictures } from './pictures.js';
 import { openBigPicture, closeBigPicture } from './big-picture.js';
+import { resetPhotoEditing } from './photo-editing.js';
 
 const state = {
   filter: 'filter-default',
@@ -14,9 +15,6 @@ const uploadInput = document.querySelector('#upload-file');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
 const uploadCancel = document.querySelector('#upload-cancel');
 const previewImage = document.querySelector('.img-upload__preview img');
-const scaleValue = document.querySelector('.scale__control--value');
-const scaleDecrease = document.querySelector('.scale__control--smaller');
-const scaleIncrease = document.querySelector('.scale__control--bigger');
 const hashtagsInput = document.querySelector('.text__hashtags');
 const descriptionInput = document.querySelector('.text__description');
 
@@ -65,9 +63,7 @@ function closeUploadOverlay() {
   uploadOverlay.classList.add('hidden');
   uploadForm.reset();
   previewImage.src = 'img/upload-default-image.jpg';
-  previewImage.style.filter = 'none';
-  previewImage.style.transform = 'scale(1)';
-  scaleValue.value = '100%';
+  resetPhotoEditing();
   pristine.reset();
 }
 
@@ -130,25 +126,6 @@ function showMessage(type) {
   });
 }
 
-function applyEffect(effectName) {
-  const effectValue = {
-    none: 'none',
-    chrome: 'grayscale(1)',
-    sepia: 'sepia(1)',
-    marvin: 'invert(100%)',
-    phobos: 'blur(3px)',
-    heat: 'brightness(3)',
-  };
-
-  previewImage.style.filter = effectValue[effectName] || 'none';
-}
-
-function updateScale(nextScale) {
-  const value = Math.min(100, Math.max(25, nextScale));
-  previewImage.style.transform = `scale(${value / 100})`;
-  scaleValue.value = `${value}%`;
-}
-
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     state.filter = button.id;
@@ -186,12 +163,6 @@ uploadInput.addEventListener('change', (event) => {
 });
 
 uploadCancel.addEventListener('click', closeUploadOverlay);
-scaleDecrease.addEventListener('click', () => updateScale(Number.parseInt(scaleValue.value, 10) - 25));
-scaleIncrease.addEventListener('click', () => updateScale(Number.parseInt(scaleValue.value, 10) + 25));
-
-document.querySelectorAll('.effects__radio').forEach((radio) => {
-  radio.addEventListener('change', (event) => applyEffect(event.target.value));
-});
 
 pristine.addValidator(hashtagsInput, validateHashtags,
   'Хэштег должен начинаться с #, содержать не более 20 символов и не повторяться. Не более 5 хэштегов.');
