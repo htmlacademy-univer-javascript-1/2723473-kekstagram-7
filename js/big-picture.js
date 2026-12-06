@@ -41,7 +41,8 @@ const renderCommentList = () => {
   });
 
   commentsCount.textContent = `${visibleComments} из ${currentPhoto.comments.length} комментариев`;
-  commentsLoader.hidden = visibleComments >= currentPhoto.comments.length;
+  commentsCount.classList.toggle('hidden', currentPhoto.comments.length === 0);
+  commentsLoader.hidden = currentPhoto.comments.length === 0 || visibleComments >= currentPhoto.comments.length;
 };
 
 const openBigPicture = (photo) => {
@@ -85,6 +86,10 @@ const addComment = () => {
 
 closeBigPictureButton.addEventListener('click', closeBigPicture);
 commentsLoader.addEventListener('click', () => {
+  if (!currentPhoto) {
+    return;
+  }
+
   commentsVisible = Math.min(commentsVisible + COMMENTS_PER_STEP, currentPhoto.comments.length);
   renderCommentList();
 });
