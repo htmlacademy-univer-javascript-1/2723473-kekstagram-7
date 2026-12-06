@@ -20,6 +20,12 @@ const scaleIncrease = document.querySelector('.scale__control--bigger');
 const hashtagsInput = document.querySelector('.text__hashtags');
 const descriptionInput = document.querySelector('.text__description');
 
+const pristine = new Pristine(uploadForm, {
+  classTo: 'img-upload__field-wrapper',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextClass: 'img-upload__error',
+});
+
 function shuffle(items) {
   const nextItems = [...items];
 
@@ -62,22 +68,19 @@ function closeUploadOverlay() {
   previewImage.style.filter = 'none';
   previewImage.style.transform = 'scale(1)';
   scaleValue.value = '100%';
-  hashtagsInput.setCustomValidity('');
-  descriptionInput.setCustomValidity('');
+  pristine.reset();
 }
 
-function validateHashtags() {
-  const rawValue = hashtagsInput.value.trim();
+function validateHashtags(value) {
+  const rawValue = value.trim();
 
   if (!rawValue) {
-    hashtagsInput.setCustomValidity('');
     return true;
   }
 
   const tags = rawValue.split(/\s+/);
 
   if (tags.length > 5) {
-    hashtagsInput.setCustomValidity('Не более 5 хэштегов.');
     return false;
   }
 
@@ -85,31 +88,18 @@ function validateHashtags() {
   const uniqueTags = new Set(normalizedTags);
 
   if (uniqueTags.size !== normalizedTags.length) {
-    hashtagsInput.setCustomValidity('Хэштеги не должны повторяться.');
     return false;
   }
 
   const isValid = normalizedTags.every((tag) => /^#[a-zа-яё0-9]+$/i.test(tag) && tag.length <= 21);
 
-  if (!isValid) {
-    hashtagsInput.setCustomValidity('Хэштег должен начинаться с #, содержать не более 20 символов и не повторяться.');
-    return false;
-  }
-
-  hashtagsInput.setCustomValidity('');
-  return true;
+  return isValid;
 }
 
-function validateDescription() {
-  const comment = descriptionInput.value.trim();
+function validateDescription(value) {
+  const comment = value.trim();
 
-  if (comment.length <= 140) {
-    descriptionInput.setCustomValidity('');
-    return true;
-  }
-
-  descriptionInput.setCustomValidity('Комментарий не должен быть длиннее 140 символов.');
-  return false;
+  return comment.length <= 140;
 }
 
 function showMessage(type) {
@@ -203,25 +193,15 @@ document.querySelectorAll('.effects__radio').forEach((radio) => {
   radio.addEventListener('change', (event) => applyEffect(event.target.value));
 });
 
-hashtagsInput.addEventListener('input', () => {
-  validateHashtags();
-  hashtagsInput.reportValidity();
-});
-
-descriptionInput.addEventListener('input', () => {
-  validateDescription();
-  descriptionInput.reportValidity();
-});
+pristine.addValidator(hashtagsInput, validateHashtags,
+  'Хэштег должен начинаться с #, содержать не более 20 символов и не повторяться. Не более 5 хэштегов.');
+pristine.addValidator(descriptionInput, validateDescription,
+  'Комментарий не должен быть длиннее 140 символов.');
 
 uploadForm.addEventListener('submit', (event) => {
   event.preventDefault();
 
-  const hashtagIsValid = validateHashtags();
-  const descriptionIsValid = validateDescription();
-
-  if (!hashtagIsValid || !descriptionIsValid) {
-    hashtagsInput.reportValidity();
-    descriptionInput.reportValidity();
+  if (!pristine.validate()) {
     return;
   }
 
