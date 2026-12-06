@@ -1,12 +1,9 @@
 import { photos } from './data.js';
 import { renderPictures } from './pictures.js';
-
-const COMMENTS_PER_STEP = 5;
+import { openBigPicture, closeBigPicture } from './big-picture.js';
 
 const state = {
   filter: 'filter-default',
-  commentsVisible: 0,
-  currentPhoto: null,
 };
 
 const picturesContainer = document.querySelector('.pictures');
@@ -22,16 +19,6 @@ const scaleDecrease = document.querySelector('.scale__control--smaller');
 const scaleIncrease = document.querySelector('.scale__control--bigger');
 const hashtagsInput = document.querySelector('.text__hashtags');
 const descriptionInput = document.querySelector('.text__description');
-const bigPicture = document.querySelector('.big-picture');
-const closeBigPictureButton = document.querySelector('#picture-cancel');
-const bigPictureImage = document.querySelector('.big-picture__img img');
-const bigPictureLikes = document.querySelector('.likes-count');
-const bigPictureCaption = document.querySelector('.social__caption');
-const commentsList = document.querySelector('.social__comments');
-const commentsCount = document.querySelector('.social__comment-count');
-const commentsLoader = document.querySelector('.social__comments-loader');
-const commentInput = document.querySelector('.social__footer-text');
-const commentSubmitButton = document.querySelector('.social__footer-btn');
 
 function shuffle(items) {
   const nextItems = [...items];
@@ -66,51 +53,6 @@ function setActiveFilter(buttonId) {
   filterButtons.forEach((button) => {
     button.classList.toggle('img-filters__button--active', button.id === buttonId);
   });
-}
-
-function renderCommentList() {
-  const comments = state.currentPhoto.comments;
-  const visibleComments = Math.min(state.commentsVisible, comments.length);
-
-  commentsList.innerHTML = '';
-
-  comments.slice(0, visibleComments).forEach((comment) => {
-    const item = document.createElement('li');
-    item.className = 'social__comment';
-
-    item.innerHTML = `
-      <img class="social__picture" src="${comment.avatar}" alt="Аватар комментатора фотографии" width="35" height="35">
-      <p class="social__text">${comment.message}</p>
-    `;
-
-    commentsList.append(item);
-  });
-
-  commentsCount.textContent = `${visibleComments} из ${comments.length} комментариев`;
-  commentsLoader.hidden = visibleComments >= comments.length;
-}
-
-function openBigPicture(photo) {
-  state.currentPhoto = photo;
-  state.commentsVisible = COMMENTS_PER_STEP;
-
-  bigPicture.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-
-  bigPictureImage.src = photo.url;
-  bigPictureImage.alt = photo.description;
-  bigPictureLikes.textContent = String(photo.likes);
-  bigPictureCaption.textContent = photo.description;
-  document.querySelector('.comments-count').textContent = String(photo.comments.length);
-
-  renderCommentList();
-}
-
-function closeBigPicture() {
-  bigPicture.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-  state.currentPhoto = null;
-  state.commentsVisible = 0;
 }
 
 function closeUploadOverlay() {
@@ -198,24 +140,6 @@ function showMessage(type) {
   });
 }
 
-function addComment() {
-  const text = commentInput.value.trim();
-
-  if (!text) {
-    return;
-  }
-
-  state.currentPhoto.comments.push({
-    avatar: 'img/avatar-6.svg',
-    name: 'Вы',
-    message: text,
-  });
-
-  commentInput.value = '';
-  state.commentsVisible = Math.min(state.commentsVisible + 1, state.currentPhoto.comments.length);
-  renderCommentList();
-}
-
 function applyEffect(effectName) {
   const effectValue = {
     none: 'none',
@@ -260,12 +184,6 @@ picturesContainer.addEventListener('click', (event) => {
   }
 });
 
-closeBigPictureButton.addEventListener('click', closeBigPicture);
-commentsLoader.addEventListener('click', () => {
-  state.commentsVisible += COMMENTS_PER_STEP;
-  renderCommentList();
-});
-
 uploadInput.addEventListener('change', (event) => {
   const [file] = event.target.files;
 
@@ -295,8 +213,6 @@ descriptionInput.addEventListener('input', () => {
   descriptionInput.reportValidity();
 });
 
-commentSubmitButton.addEventListener('click', addComment);
-
 uploadForm.addEventListener('submit', (event) => {
   event.preventDefault();
 
@@ -317,11 +233,6 @@ uploadForm.addEventListener('reset', closeUploadOverlay);
 
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') {
-    return;
-  }
-
-  if (!bigPicture.classList.contains('hidden')) {
-    closeBigPicture();
     return;
   }
 
