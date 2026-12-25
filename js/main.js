@@ -1,10 +1,11 @@
-import { photos } from './data.js';
 import { renderPictures } from './pictures.js';
+import { getData, sendData } from './api.js';
 import { openBigPicture, closeBigPicture } from './big-picture.js';
 import { resetPhotoEditing } from './photo-editing.js';
 
 const state = {
   filter: 'filter-default',
+  photos: [],
 };
 
 const picturesContainer = document.querySelector('.pictures');
@@ -36,7 +37,7 @@ function shuffle(items) {
 }
 
 function getFilteredPhotos() {
-  let nextPhotos = [...photos];
+  let nextPhotos = [...state.photos];
 
   switch (state.filter) {
     case 'filter-random':
@@ -46,7 +47,7 @@ function getFilteredPhotos() {
       nextPhotos.sort((left, right) => right.comments.length - left.comments.length);
       break;
     default:
-      nextPhotos = [...photos];
+      nextPhotos = [...state.photos];
       break;
   }
 
@@ -149,7 +150,7 @@ picturesContainer.addEventListener('click', (event) => {
   event.preventDefault();
 
   const photoId = Number(link.dataset.id);
-  const photo = photos.find((item) => item.id === photoId);
+  const photo = state.photos.find((item) => item.id === photoId);
 
   if (photo) {
     openBigPicture(photo);
@@ -181,8 +182,23 @@ uploadForm.addEventListener('submit', (event) => {
     return;
   }
 
-  showMessage('success');
-  closeUploadOverlay();
+  const submitButton = document.querySelector('.img-upload__submit');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Отправляю...';
+
+  sendData(new FormData(uploadForm))
+    .then(() => {
+      closeUploadOverlay();
+      showMessage('success');
+    })
+    .catch(() => {
+      closeUploadOverlay();
+      showMessage('error');
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Опубликовать';
+    });
 });
 
 uploadForm.addEventListener('reset', closeUploadOverlay);
@@ -199,6 +215,14 @@ document.addEventListener('keydown', (event) => {
 
 filterContainer.classList.remove('img-filters--inactive');
 setActiveFilter(state.filter);
-renderPictures(getFilteredPhotos());
 closeBigPicture();
 closeUploadOverlay();
+
+getData()
+  .then((photos) => {
+    state.photos = photos;
+    renderPictures(getFilteredPhotos());
+  })
+  .catch(() => {
+    showMessage('error');
+  });
