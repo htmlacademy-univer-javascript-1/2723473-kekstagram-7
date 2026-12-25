@@ -1,10 +1,11 @@
-import { photos } from './data.js';
 import { renderPictures } from './pictures.js';
+import { getData, sendData } from './api.js';
 import { openBigPicture, closeBigPicture } from './big-picture.js';
 import { resetPhotoEditing } from './photo-editing.js';
 
 const state = {
   filter: 'filter-default',
+  photos: [],
 };
 
 const picturesContainer = document.querySelector('.pictures');
@@ -36,7 +37,7 @@ function shuffle(items) {
 }
 
 function getFilteredPhotos() {
-  let nextPhotos = [...photos];
+  let nextPhotos = [...state.photos];
 
   switch (state.filter) {
     case 'filter-random':
@@ -46,7 +47,7 @@ function getFilteredPhotos() {
       nextPhotos.sort((left, right) => right.comments.length - left.comments.length);
       break;
     default:
-      nextPhotos = [...photos];
+      nextPhotos = [...state.photos];
       break;
   }
 
@@ -106,11 +107,21 @@ function showMessage(type) {
 
   const button = message.querySelector('button');
 
-  if (button) {
-    button.addEventListener('click', () => message.remove());
-  }
+  const closeOnEscape = (event) => {
+    if (event.key === 'Escape') {
+      document.removeEventListener('keydown', closeOnEscape);
+      message.remove();
+    }
+  };
 
-  const closeMessage = () => message.remove();
+  const closeMessage = () => {
+    document.removeEventListener('keydown', closeOnEscape);
+    message.remove();
+  };
+
+  if (button) {
+    button.addEventListener('click', closeMessage);
+  }
 
   message.addEventListener('click', (event) => {
     if (event.target === message) {
@@ -118,12 +129,7 @@ function showMessage(type) {
     }
   });
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && document.body.contains(message)) {
-      closeMessage();
-      document.removeEventListener('keydown', this);
-    }
-  });
+  document.addEventListener('keydown', closeOnEscape);
 }
 
 filterButtons.forEach((button) => {
@@ -144,7 +150,7 @@ picturesContainer.addEventListener('click', (event) => {
   event.preventDefault();
 
   const photoId = Number(link.dataset.id);
-  const photo = photos.find((item) => item.id === photoId);
+  const photo = state.photos.find((item) => item.id === photoId);
 
   if (photo) {
     openBigPicture(photo);
@@ -176,8 +182,23 @@ uploadForm.addEventListener('submit', (event) => {
     return;
   }
 
-  showMessage('success');
-  closeUploadOverlay();
+  const submitButton = document.querySelector('.img-upload__submit');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Отправляю...';
+
+  sendData(new FormData(uploadForm))
+    .then(() => {
+      closeUploadOverlay();
+      showMessage('success');
+    })
+    .catch(() => {
+      closeUploadOverlay();
+      showMessage('error');
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Опубликовать';
+    });
 });
 
 uploadForm.addEventListener('reset', closeUploadOverlay);
@@ -194,6 +215,14 @@ document.addEventListener('keydown', (event) => {
 
 filterContainer.classList.remove('img-filters--inactive');
 setActiveFilter(state.filter);
-renderPictures(getFilteredPhotos());
 closeBigPicture();
 closeUploadOverlay();
+
+getData()
+  .then((photos) => {
+    state.photos = photos;
+    renderPictures(getFilteredPhotos());
+  })
+  .catch(() => {
+    showMessage('error');
+  });
