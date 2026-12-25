@@ -1,4 +1,4 @@
-const BASE_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
+const BASE_URL = 'https://32.javascript.htmlacademy.pro/kekstagram';
 
 const getData = () => fetch(`${BASE_URL}/data`)
   .then((response) => {
@@ -9,7 +9,7 @@ const getData = () => fetch(`${BASE_URL}/data`)
     return response.json();
   });
 
-const sendData = (body) => fetch(BASE_URL, {
+const sendData = (body) => fetch(`${BASE_URL}/`, {
   method: 'POST',
   body,
 })

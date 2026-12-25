@@ -6,7 +6,8 @@ const bigPictureImage = document.querySelector('.big-picture__img img');
 const bigPictureLikes = document.querySelector('.likes-count');
 const bigPictureCaption = document.querySelector('.social__caption');
 const commentsList = document.querySelector('.social__comments');
-const commentsCount = document.querySelector('.social__comment-count');
+const commentsShownCount = document.querySelector('.social__comment-shown-count');
+const commentsTotalCount = document.querySelector('.social__comment-total-count');
 const commentsLoader = document.querySelector('.social__comments-loader');
 const commentInput = document.querySelector('.social__footer-text');
 const commentSubmitButton = document.querySelector('.social__footer-btn');
@@ -30,7 +31,7 @@ const renderCommentList = () => {
     item.className = 'social__comment';
     avatar.className = 'social__picture';
     avatar.src = comment.avatar;
-    avatar.alt = 'Аватар комментатора фотографии';
+    avatar.alt = comment.name;
     avatar.width = 35;
     avatar.height = 35;
     text.className = 'social__text';
@@ -40,8 +41,9 @@ const renderCommentList = () => {
     commentsList.append(item);
   });
 
-  commentsCount.textContent = `${visibleComments} из ${currentPhoto.comments.length} комментариев`;
-  commentsCount.classList.toggle('hidden', currentPhoto.comments.length === 0);
+  commentsShownCount.textContent = String(visibleComments);
+  commentsTotalCount.textContent = String(currentPhoto.comments.length);
+  document.querySelector('.social__comment-count').classList.toggle('hidden', currentPhoto.comments.length === 0);
   commentsLoader.hidden = currentPhoto.comments.length === 0 || visibleComments >= currentPhoto.comments.length;
 };
 
