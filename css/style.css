@@ -1242,6 +1242,11 @@ main {
   background-color: rgba(0, 0, 0, 0.8);
 }
 
+[class="data-error"] {
+  position: fixed;
+  z-index: 3;
+}
+
 .error__inner,
 .success__inner {
   position: relative;
