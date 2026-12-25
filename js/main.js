@@ -33,6 +33,7 @@ function setActiveFilter(buttonId) {
 
 function closeUploadOverlay() {
   uploadOverlay.classList.add('hidden');
+  document.body.classList.remove('modal-open');
   uploadForm.reset();
   resetPhotoEditing();
   pristine.reset();
@@ -143,6 +144,7 @@ uploadInput.addEventListener('change', (event) => {
   }
 
   uploadOverlay.classList.remove('hidden');
+  document.body.classList.add('modal-open');
 });
 
 uploadCancel.addEventListener('click', closeUploadOverlay);
@@ -169,7 +171,6 @@ uploadForm.addEventListener('submit', (event) => {
       showMessage('success');
     })
     .catch(() => {
-      closeUploadOverlay();
       showMessage('error');
     })
     .finally(() => {
@@ -185,12 +186,19 @@ document.addEventListener('keydown', (event) => {
     return;
   }
 
+  if (document.querySelector('.success, .error, .data-error')) {
+    return;
+  }
+
+  if (document.activeElement === hashtagsInput || document.activeElement === descriptionInput) {
+    return;
+  }
+
   if (!uploadOverlay.classList.contains('hidden')) {
     closeUploadOverlay();
   }
 });
 
-filterContainer.classList.remove('img-filters--inactive');
 setActiveFilter(state.filter);
 closeBigPicture();
 closeUploadOverlay();
@@ -198,8 +206,9 @@ closeUploadOverlay();
 getData()
   .then((photos) => {
     state.photos = photos;
+    filterContainer.classList.remove('img-filters--inactive');
     renderPictures(getFilteredPhotos(state.photos, state.filter));
   })
   .catch(() => {
-    showMessage('error');
+    showMessage('data-error');
   });
