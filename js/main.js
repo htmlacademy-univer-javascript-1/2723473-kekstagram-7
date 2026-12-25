@@ -106,11 +106,21 @@ function showMessage(type) {
 
   const button = message.querySelector('button');
 
-  if (button) {
-    button.addEventListener('click', () => message.remove());
-  }
+  const closeOnEscape = (event) => {
+    if (event.key === 'Escape') {
+      document.removeEventListener('keydown', closeOnEscape);
+      message.remove();
+    }
+  };
 
-  const closeMessage = () => message.remove();
+  const closeMessage = () => {
+    document.removeEventListener('keydown', closeOnEscape);
+    message.remove();
+  };
+
+  if (button) {
+    button.addEventListener('click', closeMessage);
+  }
 
   message.addEventListener('click', (event) => {
     if (event.target === message) {
@@ -118,12 +128,7 @@ function showMessage(type) {
     }
   });
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && document.body.contains(message)) {
-      closeMessage();
-      document.removeEventListener('keydown', this);
-    }
-  });
+  document.addEventListener('keydown', closeOnEscape);
 }
 
 filterButtons.forEach((button) => {
