@@ -2,6 +2,7 @@ import { renderPictures } from './pictures.js';
 import { getData, sendData } from './api.js';
 import { openBigPicture, closeBigPicture } from './big-picture.js';
 import { resetPhotoEditing } from './photo-editing.js';
+import { getFilteredPhotos, debounce } from './filters.js';
 
 const state = {
   filter: 'filter-default',
@@ -24,35 +25,6 @@ const pristine = new Pristine(uploadForm, {
   errorTextParent: 'img-upload__field-wrapper',
   errorTextClass: 'img-upload__error',
 });
-
-function shuffle(items) {
-  const nextItems = [...items];
-
-  for (let index = nextItems.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [nextItems[index], nextItems[swapIndex]] = [nextItems[swapIndex], nextItems[index]];
-  }
-
-  return nextItems;
-}
-
-function getFilteredPhotos() {
-  let nextPhotos = [...state.photos];
-
-  switch (state.filter) {
-    case 'filter-random':
-      nextPhotos = shuffle(nextPhotos).slice(0, 10);
-      break;
-    case 'filter-discussed':
-      nextPhotos.sort((left, right) => right.comments.length - left.comments.length);
-      break;
-    default:
-      nextPhotos = [...state.photos];
-      break;
-  }
-
-  return nextPhotos;
-}
 
 function setActiveFilter(buttonId) {
   filterButtons.forEach((button) => {
@@ -132,11 +104,15 @@ function showMessage(type) {
   document.addEventListener('keydown', closeOnEscape);
 }
 
+const renderFilteredPictures = debounce(() => {
+  renderPictures(getFilteredPhotos(state.photos, state.filter));
+}, 500);
+
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     state.filter = button.id;
     setActiveFilter(button.id);
-    renderPictures(getFilteredPhotos());
+    renderFilteredPictures();
   });
 });
 
@@ -221,7 +197,7 @@ closeUploadOverlay();
 getData()
   .then((photos) => {
     state.photos = photos;
-    renderPictures(getFilteredPhotos());
+    renderPictures(getFilteredPhotos(state.photos, state.filter));
   })
   .catch(() => {
     showMessage('error');
