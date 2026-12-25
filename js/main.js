@@ -1,7 +1,7 @@
 import { renderPictures } from './pictures.js';
 import { getData, sendData } from './api.js';
 import { openBigPicture, closeBigPicture } from './big-picture.js';
-import { resetPhotoEditing } from './photo-editing.js';
+import { resetPhotoEditing, setPreviewImage } from './photo-editing.js';
 import { getFilteredPhotos, debounce } from './filters.js';
 
 const state = {
@@ -16,7 +16,6 @@ const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = document.querySelector('#upload-file');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
 const uploadCancel = document.querySelector('#upload-cancel');
-const previewImage = document.querySelector('.img-upload__preview img');
 const hashtagsInput = document.querySelector('.text__hashtags');
 const descriptionInput = document.querySelector('.text__description');
 
@@ -35,7 +34,6 @@ function setActiveFilter(buttonId) {
 function closeUploadOverlay() {
   uploadOverlay.classList.add('hidden');
   uploadForm.reset();
-  previewImage.src = 'img/upload-default-image.jpg';
   resetPhotoEditing();
   pristine.reset();
 }
@@ -140,7 +138,10 @@ uploadInput.addEventListener('change', (event) => {
     return;
   }
 
-  previewImage.src = URL.createObjectURL(file);
+  if (!setPreviewImage(file)) {
+    return;
+  }
+
   uploadOverlay.classList.remove('hidden');
 });
 

@@ -20,6 +20,28 @@ const effectSettings = {
 };
 
 let selectedEffect = 'none';
+let previewUrl = null;
+
+const imageTypes = ['image/jpeg', 'image/png', 'image/gif'];
+
+const setPreviewImage = (file) => {
+  if (!imageTypes.includes(file.type)) {
+    return false;
+  }
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+  }
+
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+
+  document.querySelectorAll('.effects__preview').forEach((preview) => {
+    preview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+
+  return true;
+};
 
 const applyEffect = () => {
   if (selectedEffect === 'none') {
@@ -85,6 +107,16 @@ const resetPhotoEditing = () => {
   selectedEffect = 'none';
   effectLevel.classList.add('hidden');
   updateEffectSlider('none');
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+
+  previewImage.src = 'img/upload-default-image.jpg';
+  document.querySelectorAll('.effects__preview').forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
 };
 
-export { resetPhotoEditing };
+export { resetPhotoEditing, setPreviewImage };
