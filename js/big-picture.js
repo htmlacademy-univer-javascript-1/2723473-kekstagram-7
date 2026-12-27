@@ -1,3 +1,5 @@
+import { isEscapeKey } from './keyboard.js';
+
 const COMMENTS_PER_STEP = 5;
 
 const bigPicture = document.querySelector('.big-picture');
@@ -98,7 +100,7 @@ commentsLoader.addEventListener('click', () => {
 commentSubmitButton.addEventListener('click', addComment);
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !bigPicture.classList.contains('hidden')) {
+  if (isEscapeKey(event) && !bigPicture.classList.contains('hidden')) {
     closeBigPicture();
   }
 });
