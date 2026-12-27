@@ -3,6 +3,7 @@ import { getData, sendData } from './api.js';
 import { openBigPicture, closeBigPicture } from './big-picture.js';
 import { resetPhotoEditing, setPreviewImage } from './photo-editing.js';
 import { getFilteredPhotos, debounce } from './filters.js';
+import { isEscapeKey } from './keyboard.js';
 
 const state = {
   filter: 'filter-default',
@@ -79,7 +80,7 @@ function showMessage(type) {
   const button = message.querySelector('button');
 
   const closeOnEscape = (event) => {
-    if (event.key === 'Escape') {
+    if (isEscapeKey(event)) {
       document.removeEventListener('keydown', closeOnEscape);
       message.remove();
     }
@@ -182,7 +183,7 @@ uploadForm.addEventListener('submit', (event) => {
 uploadForm.addEventListener('reset', closeUploadOverlay);
 
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') {
+  if (!isEscapeKey(event)) {
     return;
   }
 
